@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebGIS Kemiskinan Jawa Tengah</title>
+
+    <style>
+        :root {
+            --primary: #7b2cbf;
+            --primary-dark: #5a189a;
+            --primary-light: #bc88f4;
+
+            /* tambahan lilac pastel */
+            --lilac-1: #f3e8ff;
+            --lilac-2: #e9d5ff;
+            --lilac-3: #d8b4fe;
+            --lilac-4: #c4b5fd;
+
+            --bg: #f6f2ff;
+            --text: #2b283a;
+            --card-bg: #ffffff;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* ✅ HEADER: ganti jadi lilac pastel */
+        header {
+            background: linear-gradient(90deg, var(--lilac-2), var(--lilac-3), var(--lilac-4));
+            color: #3b1d6b;
+            padding: 18px 30px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 10px 25px rgba(90, 24, 154, 0.14);
+            border-bottom: 1px solid rgba(90, 24, 154, 0.10);
+        }
+
+        .navbar {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 1.05rem;
+            letter-spacing: 0.02em;
+            color: #4c1d95;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a {
+            color: #4c1d95;
+            text-decoration: none;
+            position: relative;
+            padding-bottom: 6px;
+            opacity: 0.95;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #7b2cbf, #c77dff);
+            border-radius: 999px;
+            transition: width 0.2s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 20px auto 40px;
+            padding: 0 15px;
+        }
+
+        /* HERO */
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+            column-gap: 40px;
+            row-gap: 32px;
+            align-items: flex-start;
+            margin-bottom: 40px;
+        }
+
+        .hero-text {
+            max-width: 640px;
+        }
+
+        .hero-text h1 {
+            font-size: clamp(1.8rem, 4vw, 2.4rem);
+            margin-bottom: 12px;
+            color: var(--primary-dark);
+        }
+
+        .hero-text p {
+            font-size: 0.98rem;
+            color: #4b4b63;
+            margin-bottom: 18px;
+        }
+
+        .tagline {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ffd166, #ffe5a3);
+            color: #5a189a;
+            font-weight: 600;
+        }
+
+        .highlight-box {
+            background: rgba(255,255,255,0.9);
+            border-radius: 16px;
+            padding: 10px 14px;
+            font-size: 0.83rem;
+            color: #4b4b63;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+        }
+
+        .highlight-box strong {
+            color: var(--primary-dark);
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+        }
+
+        .hero-stat-card {
+            background: rgba(255,255,255,0.9);
+            border-radius: 12px;
+            padding: 10px 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+        }
+
+        .hero-stat-label {
+            font-size: 0.78rem;
+            color: #767693;
+        }
+
+        .hero-stat-value {
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 0.95rem;
+        }
+
+        .hero-illustration {
+            background: radial-gradient(circle at top, #f1d3ff 0, #f6f2ff 50%, #ffffff 100%);
+            border-radius: 20px;
+            padding: 18px 18px 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border: 1px solid rgba(90, 24, 154, 0.08);
+        }
+
+        .hero-illustration-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            background: #ffffff;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--primary-light);
+            color: #5a189a;
+        }
+
+        .hero-badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffd166;
+        }
+
+        .mini-summary {
+            margin-top: 12px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            font-size: 0.78rem;
+        }
+
+        .mini-box {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 8px 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid rgba(90, 24, 154, 0.06);
+        }
+
+        .mini-title {
+            font-weight: 700;
+            color: #5a189a;
+            margin-bottom: 4px;
+            font-size: 0.8rem;
+        }
+
+        .mini-box ul {
+            list-style: none;
+        }
+
+        .mini-box li {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 2px;
+        }
+
+        .mini-box .value {
+            font-weight: 700;
+        }
+
+        .hero-legend {
+            font-size: 0.8rem;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #ffffff;
+            padding: 4px 6px;
+            border-radius: 999px;
+            border: 1px solid rgba(90, 24, 154, 0.06);
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+        }
+
+        .legend-low { background-color: #cfe8ff; }
+        .legend-medium { background-color: #f4c2ff; }
+        .legend-high { background-color: #e76f51; }
+
+        /* SECTION GLOBAL */
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+
+        .section-subtitle {
+            font-size: 0.9rem;
+            color: #666685;
+            margin-bottom: 16px;
+        }
+
+        /* MAP CARD */
+        .map-card {
+            background-color: var(--card-bg);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: 18px;
+            position: relative;
+            border: 1px solid rgba(90, 24, 154, 0.06);
+        }
+
+        .map-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .map-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .map-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .map-controls label {
+            font-size: 0.86rem;
+        }
+
+        .map-select {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--primary-light);
+            outline: none;
+            font-size: 0.86rem;
+            background-color: #fff;
+            min-width: 120px;
+        }
+
+        .map-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(123,44,191,0.18);
+        }
+
+        .map-note {
+            font-size: 0.78rem;
+            color: #8a8aa6;
+            margin-top: 4px;
+        }
+
+        .map-iframe-wrapper {
+            margin-top: 10px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #ece5ff;
+            position: relative;
+        }
+
+        .map-iframe {
+            width: 100%;
+            height: 480px;
+            border: none;
+            display: block;
+            background: #f9f5ff;
+        }
+
+        /* SUMMARY CARDS */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 12px 14px;
+            box-shadow: var(--shadow);
+            font-size: 0.88rem;
+            border: 1px solid rgba(90, 24, 154, 0.06);
+        }
+
+        .card-title {
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: var(--primary-dark);
+            font-size: 0.95rem;
+        }
+
+        .card p {
+            color: #55556f;
+            font-size: 0.85rem;
+        }
+
+        .badge-year {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #f7ecff;
+            color: var(--primary-dark);
+            margin-top: 6px;
+            border: 1px solid rgba(90, 24, 154, 0.08);
+        }
+
+        /* ✅ VISUAL UNTUK TENTANG DATA (biar gak teks semua) */
+        .about-lead {
+            margin-top: 6px;
+            margin-bottom: 12px;
+            color: #5b5b75;
+            font-size: 0.92rem;
+        }
+
+        .data-visuals {
+            margin-top: 14px;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 14px;
+        }
+
+        .viz-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .viz-card {
+            background: linear-gradient(135deg, rgba(233,213,255,0.65), rgba(255,255,255,0.95));
+            border: 1px solid rgba(90, 24, 154, 0.10);
+            border-radius: 16px;
+            padding: 12px 12px;
+            box-shadow: 0 10px 22px rgba(0,0,0,0.05);
+            min-height: 110px;
+        }
+
+        .viz-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: rgba(123,44,191,0.10);
+            border: 1px solid rgba(123,44,191,0.16);
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .viz-title {
+            font-weight: 900;
+            color: var(--primary-dark);
+            font-size: 0.92rem;
+            margin-bottom: 4px;
+        }
+
+        .viz-desc {
+            color: #5f5f7a;
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        .flow-card {
+            background: #ffffff;
+            border: 1px solid rgba(90, 24, 154, 0.08);
+            border-radius: 16px;
+            padding: 12px 12px;
+            box-shadow: 0 10px 22px rgba(0,0,0,0.05);
+        }
+
+        .flow-title {
+            font-weight: 900;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .flow-steps {
+            display: grid;
+            gap: 10px;
+        }
+
+        .step {
+            display: grid;
+            grid-template-columns: 34px 1fr;
+            gap: 10px;
+            align-items: start;
+            padding: 10px 10px;
+            border-radius: 14px;
+            background: rgba(243,232,255,0.65);
+            border: 1px dashed rgba(90, 24, 154, 0.14);
+            position: relative;
+        }
+
+        .step-num {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #c77dff, #7b2cbf);
+            color: #fff;
+            font-weight: 900;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 18px rgba(123,44,191,0.18);
+        }
+
+        .step h4 {
+            margin: 0 0 2px;
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: #3d1a73;
+        }
+
+        .step p {
+            margin: 0;
+            font-size: 0.82rem;
+            color: #5f5f7a;
+            line-height: 1.55;
+        }
+
+        .chips {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(233,213,255,0.55);
+            border: 1px solid rgba(90, 24, 154, 0.10);
+            font-size: 0.78rem;
+            color: #4c1d95;
+            font-weight: 700;
+        }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid #e4d7ff;
+            padding: 16px 20px 24px;
+            font-size: 0.8rem;
+            color: #7a7695;
+            background-color: #faf7ff;
+            text-align: center;
+        }
+
+        footer a {
+            color: var(--primary-dark);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .hero-illustration {
+                order: -1;
+            }
+
+            .cards-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .data-visuals {
+                grid-template-columns: 1fr;
+            }
+
+            .viz-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            header {
+                padding: 14px 18px;
+            }
+
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            main {
+                margin-top: 16px;
+            }
+
+            .cards-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .map-iframe {
+                height: 380px;
+            }
+
+            .map-card {
+                padding: 14px;
+            }
+
+            .viz-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="navbar">
+        <div class="logo">WebGIS Kemiskinan Jawa Tengah</div>
+        <nav class="nav-links">
+            <a href="#peta">Peta</a>
+            <a href="#ringkasan">Ringkasan</a>
+            <a href="#tentang">Tentang Data</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-text">
+            <div class="tagline">Dashboard Kemiskinan • Jawa Tengah</div>
+            <h1 id="hero-title">Visualisasi Sebaran Kemiskinan Menurut Kabupaten/Kota</h1>
+            <p>
+                Halaman ini menampilkan peta interaktif dan ringkasan indikator kemiskinan di Provinsi Jawa Tengah
+                untuk beberapa tahun terakhir. Gunakan pilihan tahun pada bagian peta untuk melihat perubahan sebaran
+                dan tingkat kemiskinan.
+            </p>
+
+            <div class="highlight-box">
+                <strong>Catatan:</strong> Data persentase kemiskinan yang ditampilkan pada peta dan ringkasan
+                merupakan data resmi yang bersumber dari Badan Pusat Statistik (BPS) Provinsi Jawa Tengah
+                periode 2023–2025. Data telah melalui proses pengolahan dan visualisasi menggunakan perangkat
+                lunak QGIS untuk mendukung analisis spasial dan penyajian informasi secara interaktif.
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat-card">
+                    <div class="hero-stat-label">Kabupaten/Kota</div>
+                    <div class="hero-stat-value">35</div>
+                </div>
+                <div class="hero-stat-card">
+                    <div class="hero-stat-label">Rentang Tahun</div>
+                    <div class="hero-stat-value">2023–2025</div>
+                </div>
+                <div class="hero-stat-card">
+                    <div class="hero-stat-label">Indikator Utama</div>
+                    <div class="hero-stat-value">Persentase Kemiskinan</div>
+                </div>
+                <div class="hero-stat-card">
+                    <div class="hero-stat-label">Sumber Data</div>
+                    <div class="hero-stat-value">BPS / Hasil Olahan</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-illustration" aria-hidden="true">
+            <div class="hero-illustration-title">Gambaran Singkat</div>
+            <div class="hero-badge">
+                <span class="hero-badge-dot"></span>
+                WebGIS Kemiskinan Jawa Tengah
+            </div>
+            <p style="font-size:0.85rem; color:#5a189a; margin-top:8px;">
+                Pemetaan tingkat kemiskinan per kabupaten/kota membantu identifikasi wilayah prioritas
+                dan pengambilan kebijakan yang lebih tepat sasaran. Ringkasan di bawah ini menampilkan
+                tiga wilayah dengan persentase kemiskinan tertinggi dan terendah pada tahun 2025.
+            </p>
+
+            <div class="mini-summary">
+                <div class="mini-box">
+                    <div class="mini-title">3 Tertinggi (2025)</div>
+                    <ul>
+                        <li><span>Kab. Brebes</span><span class="value">14,15%</span></li>
+                        <li><span>Kab. Kebumen</span><span class="value">13,58%</span></li>
+                        <li><span>Kab. Wonosobo</span><span class="value">13,34%</span></li>
+                    </ul>
+                </div>
+                <div class="mini-box">
+                    <div class="mini-title">3 Terendah (2025)</div>
+                    <ul>
+                        <li><span>Kota Semarang</span><span class="value">3,80%</span></li>
+                        <li><span>Kota Salatiga</span><span class="value">4,20%</span></li>
+                        <li><span>Kota Magelang</span><span class="value">5,68%</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="hero-legend">
+                <div class="legend-item">
+                    <span class="legend-color legend-low"></span>
+                    <span>Rendah</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color legend-medium"></span>
+                    <span>Sedang</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color legend-high"></span>
+                    <span>Tinggi</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAP SECTION -->
+    <section id="peta" class="section" aria-labelledby="map-title">
+        <h2 id="map-title" class="section-title">Peta Interaktif Kemiskinan</h2>
+        <p class="section-subtitle">
+            Peta interaktif ini menyajikan sebaran persentase kemiskinan per kabupaten/kota
+            di Provinsi Jawa Tengah berdasarkan data BPS tahun 2023–2025. Fitur pemilihan
+            tahun memungkinkan pengguna membandingkan dinamika dan perubahan tingkat
+            kemiskinan secara spasial antarperiode.
+        </p>
+
+        <div class="map-card">
+            <div class="map-header">
+                <div>
+                    <div class="map-title">Sebaran Kemiskinan Menurut Kabupaten/Kota</div>
+                    <p class="map-note" id="map-note">
+                        Saat ini menampilkan peta tahun <strong id="map-year-label">2025</strong>.
+                    </p>
+                </div>
+
+                <div class="map-controls">
+                    <label for="year-select">Pilih Tahun Peta:</label>
+                    <select id="year-select" class="map-select" aria-label="Pilih tahun peta">
+                        <option value="2023">2023</option>
+                        <option value="2024">2024</option>
+                        <option value="2025" selected>2025</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="map-iframe-wrapper">
+                <iframe
+                    id="map-iframe"
+                    class="map-iframe"
+                    src="source/qgis2web_2025/index.html"
+                    title="Peta Kemiskinan Jawa Tengah"
+                ></iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- SUMMARY CARDS -->
+    <section id="ringkasan" class="section" aria-labelledby="summary-title">
+        <h2 id="summary-title" class="section-title">Ringkasan Singkat</h2>
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-title">Tahun 2023</div>
+                <p>
+                    Pada tahun 2023, tingkat kemiskinan di Provinsi Jawa Tengah masih menunjukkan
+                    ketimpangan antarwilayah. Kabupaten dengan karakteristik pedesaan dan wilayah
+                    perbukitan cenderung memiliki persentase kemiskinan lebih tinggi dibandingkan
+                    kota-kota besar. Sebaliknya, wilayah perkotaan seperti Kota Semarang dan kota
+                    lainnya menunjukkan tingkat kemiskinan yang relatif lebih rendah.
+                    <br><br>
+                    Faktor utama yang memengaruhi kondisi ini antara lain struktur ekonomi daerah,
+                    akses terhadap lapangan pekerjaan, tingkat pendidikan, serta ketersediaan
+                    infrastruktur dasar. Tahun 2023 dapat dipandang sebagai baseline untuk melihat
+                    perkembangan kemiskinan pada tahun-tahun berikutnya.
+                </p>
+            </div>
+            <div class="card">
+                <div class="card-title">Tahun 2024</div>
+                <p>
+                    Pada tahun 2024, terjadi dinamika tingkat kemiskinan dibandingkan tahun 2023.
+                    Sebagian kabupaten menunjukkan penurunan persentase kemiskinan, yang
+                    mengindikasikan adanya perbaikan kondisi ekonomi dan efektivitas program
+                    pengentasan kemiskinan. Namun demikian, beberapa wilayah masih mengalami
+                    stagnasi atau peningkatan, terutama di daerah dengan ketergantungan tinggi
+                    pada sektor pertanian dan sektor informal.
+                    <br><br>
+                    Perubahan ini menunjukkan bahwa penurunan kemiskinan belum merata, sehingga
+                    diperlukan pendekatan kebijakan yang lebih spesifik sesuai karakteristik wilayah.
+                </p>
+            </div>
+            <div class="card">
+                <div class="card-title">Tahun 2025</div>
+                <p>
+                    Tahun 2025 menggambarkan kondisi kemiskinan terbaru di Provinsi Jawa Tengah
+                    berdasarkan data BPS. Secara umum, pola sebaran kemiskinan masih menunjukkan
+                    perbedaan yang jelas antara wilayah perkotaan dan perdesaan. Beberapa daerah
+                    dengan tingkat kemiskinan tinggi tetap menjadi perhatian utama dalam perumusan
+                    kebijakan.
+                    <br><br>
+                    Pelaksanaan program pembangunan ekonomi, peningkatan kualitas sumber daya
+                    manusia, serta perlindungan sosial diharapkan berkontribusi terhadap penurunan
+                    kemiskinan secara bertahap. Visualisasi peta tahun 2025 memberikan gambaran
+                    wilayah prioritas yang memerlukan intervensi lanjutan.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="tentang" class="section" aria-labelledby="about-title">
+        <h2 id="about-title" class="section-title">Tentang Data</h2>
+        <p class="about-lead">
+            Bagian ini menjelaskan sumber data, indikator, serta alur pengolahan hingga visualisasi WebGIS
+            agar transparan dan mudah dipahami.
+        </p>
+        
+        <div class="card">
+            <div class="card-title">Sumber & Metodologi</div>
+            <p>
+                Data pada peta interaktif ini bersumber dari <strong>Badan Pusat Statistik (BPS) Provinsi Jawa Tengah</strong>
+                sebagai data resmi yang menggambarkan kondisi kemiskinan pada tingkat kabupaten/kota.
+                Indikator utama yang digunakan meliputi <strong>persentase penduduk miskin</strong> dan (opsional) <strong>jumlah penduduk miskin (jiwa)</strong>
+                untuk mendukung perbandingan antarwilayah dan antarperiode (2023–2025).<br><br>
+
+                Proses pengolahan dilakukan menggunakan <strong>QGIS</strong> melalui penggabungan data spasial dan atribut,
+                kemudian divisualisasikan menjadi peta tematik. Hasilnya diekspor ke format <strong>WebGIS</strong> menggunakan plugin
+                <em>qgis2web</em>, dengan pemisahan folder per tahun untuk menjaga konsistensi dan kemudahan pembaruan:
+                <code>source/qgis2web_2023</code>, <code>source/qgis2web_2024</code>, dan <code>source/qgis2web_2025</code>.
+            </p>
+        </div>
+
+        <!-- ✅ VISUAL PENDUKUNG (biar tidak full teks) -->
+        <div class="data-visuals" aria-label="Visual pendukung tentang data">
+            <!-- kiri: 3 kartu ringkas -->
+            <div class="viz-grid">
+                <div class="viz-card">
+                    <div class="viz-icon">🗂️</div>
+                    <div class="viz-title">Sumber Resmi</div>
+                    <div class="viz-desc">
+                        Data berasal dari BPS Jawa Tengah sehingga valid untuk analisis dan pembelajaran.
+                    </div>
+                </div>
+
+                <div class="viz-card">
+                    <div class="viz-icon">📊</div>
+                    <div class="viz-title">Indikator Utama</div>
+                    <div class="viz-desc">
+                        Persentase penduduk miskin (%), dan dapat ditambah jumlah penduduk miskin (jiwa).
+                    </div>
+                </div>
+
+                <div class="viz-card">
+                    <div class="viz-icon">🧭</div>
+                    <div class="viz-title">Cakupan Wilayah</div>
+                    <div class="viz-desc">
+                        35 kabupaten/kota di Provinsi Jawa Tengah untuk tahun 2023–2025.
+                    </div>
+                </div>
+            </div>
+
+            <!-- kanan: alur proses -->
+            <div class="flow-card">
+                <div class="flow-title">Alur Pengolahan Data</div>
+
+                <div class="flow-steps">
+                    <div class="step">
+                        <div class="step-num">1</div>
+                        <div>
+                            <h4>Pengumpulan Data</h4>
+                            <p>Unduh/rekap data indikator kemiskinan per kabupaten/kota dari BPS.</p>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-num">2</div>
+                        <div>
+                            <h4>Pengolahan di QGIS</h4>
+                            <p>Join atribut + styling peta tematik untuk tiap tahun (2023–2025).</p>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-num">3</div>
+                        <div>
+                            <h4>Ekspor WebGIS</h4>
+                            <p>Ekspor via qgis2web → folder per tahun untuk tampilan interaktif di web.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chips" aria-label="Ringkasan teknis">
+                    <span class="chip">✅ Transparan</span>
+                    <span class="chip">🗺️ Spasial</span>
+                    <span class="chip">📈 Komparatif</span>
+                    <span class="chip">⚙️ qgis2web</span>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div>
+        &copy; <span id="year-now"></span> WebGIS Kemiskinan Jawa Tengah.
+        Dibuat sebagai bahan pembelajaran & visualisasi data.
+    </div>
+    <div>
+        <a href="#">All rights reserved.</a> 
+    </div>
+</footer>
+
+<script>
+    // Set tahun sekarang di footer
+    document.getElementById("year-now").textContent = new Date().getFullYear();
+
+    const yearSelect   = document.getElementById("year-select");
+    const mapIframe    = document.getElementById("map-iframe");
+    const mapYearLabel = document.getElementById("map-year-label");
+
+    function updateMap(year) {
+        const newSrc = `source/qgis2web_${year}/index.html`;
+        mapIframe.src = newSrc;
+        mapYearLabel.textContent = year;
+    }
+
+    // set default tampilan awal
+    updateMap("2025");
+
+    // ganti peta saat dropdown diubah
+    yearSelect.addEventListener("change", function () {
+        updateMap(this.value);
+    });
+</script>
+
+<script>
+function fixIframeMap() {
+  const iframe = document.getElementById("map-iframe");
+  if (!iframe) return;
+
+  iframe.onload = () => {
+    try {
+      const doc = iframe.contentDocument || iframe.contentWindow.document;
+
+      doc.documentElement.style.width = "100%";
+      doc.documentElement.style.height = "100%";
+      doc.body.style.margin = "0";
+      doc.body.style.width = "100%";
+      doc.body.style.height = "100%";
+
+      const mapDiv =
+        doc.getElementById("map") ||
+        doc.querySelector(".map") ||
+        doc.querySelector("#map-container");
+
+      if (mapDiv) {
+        mapDiv.style.width = "100vw";
+        mapDiv.style.height = "100vh";
+        mapDiv.style.maxWidth = "100%";
+      }
+
+      const leaflet = doc.querySelector(".leaflet-container");
+      if (leaflet) {
+        leaflet.style.width = "100%";
+        leaflet.style.height = "100%";
+      }
+    } catch (e) {
+      console.warn("Tidak bisa mengakses iframe:", e);
+    }
+  };
+}
+fixIframeMap();
+</script>
+
+</body>
+</html>
